@@ -175,6 +175,13 @@ class DataFactoryArmServiceTest {
     }
 
     @Test
+    void aChangeOfTheIdentityAloneGivesANewEtag() {
+        String etag = put("adf-one", MINIMAL).path("eTag");
+        put("adf-one", "{\"location\": \"eastus2\", \"identity\": {\"type\": \"SystemAssigned\"}}")
+            .then().statusCode(200).body("eTag", not(equalTo(etag)));
+    }
+
+    @Test
     void aPatchReplacesTheTagsAndTheOnePropertyItSends() {
         String etag = put("adf-one", """
             {"location": "eastus2", "identity": {"type": "SystemAssigned"}, "tags": {"a": "1"},

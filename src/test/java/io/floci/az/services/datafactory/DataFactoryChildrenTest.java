@@ -367,6 +367,17 @@ class DataFactoryChildrenTest {
         given().when().get(sibling + "/integrationRuntimes" + API).then().body("value", hasSize(1));
     }
 
+    @Test
+    void aResetForgetsWhatAFactoryHeld() {
+        putRuntime("ir1", SELF_HOSTED).then().statusCode(200);
+        json("{\"properties\": {}}").when().put(NETWORK + API).then().statusCode(200);
+
+        createFactory();
+
+        given().when().get(FACTORY + "/integrationRuntimes" + API).then().statusCode(200).body("value", empty());
+        given().when().get(FACTORY + "/managedVirtualNetworks" + API).then().statusCode(200).body("value", empty());
+    }
+
     @ParameterizedTest
     @ValueSource(strings = {"start", "nodes/node1", "getStatus/extra"})
     void anActionThatIsNotServedIsNotFound(String action) {
